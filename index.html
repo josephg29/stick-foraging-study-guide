@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agora Lab · Stick-Foraging Study Guide</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+      colors: {
+        surface: { 50: '#f8f9fc', 100: '#f1f3f8', 200: '#e2e6f0', 300: '#c4cbd9', 400: '#9ba5b7', 500: '#6b788e', 600: '#4a5568', 700: '#364152', 800: '#1e2937', 900: '#0f1724', 950: '#070b12' },
+        accent: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' },
+        moss: { 50: '#f2f7ed', 100: '#e3efd9', 200: '#c8e0b3', 300: '#a8cf87', 400: '#86bb5c', 500: '#65a33a', 600: '#4d7f2d', 700: '#3b6224', 800: '#2d4d1d', 900: '#1f3615' }
+      }
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #f8f9fc; color: #1e2937; transition: background .3s, color .3s; }
+.dark body, body.dark { background: #070b12; color: #e2e6f0; }
+
+.module-card { background: #fff; border: 1px solid #e2e6f0; border-radius: 16px; transition: all .25s ease; }
+.dark .module-card { background: #0f1724; border-color: #1e2937; }
+.module-card:hover { border-color: #c7d2fe; }
+.dark .module-card:hover { border-color: #3730a3; }
+
+.module-header { cursor: pointer; user-select: none; }
+.module-header:hover .module-toggle { opacity: 1; }
+.module-toggle { transition: transform .3s ease; }
+.module-toggle.open { transform: rotate(45deg); }
+
+.module-content { max-height: 0; overflow: hidden; transition: max-height .5s ease, opacity .3s ease; opacity: 0; }
+.module-content.open { max-height: 20000px; opacity: 1; }
+
+.question { background: #f1f3f8; border-radius: 12px; border: 1px solid #e2e6f0; cursor: pointer; transition: all .2s ease; }
+.dark .question { background: #1e2937; border-color: #364152; }
+.question:hover { border-color: #a5b4fc; }
+.dark .question:hover { border-color: #4f46e5; }
+
+.answer { max-height: 0; overflow: hidden; transition: max-height .4s ease, opacity .3s ease, margin .3s ease; opacity: 0; margin-top: 0; }
+.answer.open { max-height: 3000px; opacity: 1; margin-top: 12px; }
+
+.checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px; transition: all .2s ease; cursor: pointer; border: 1px solid transparent; }
+.checklist-item:hover { background: #f1f3f8; border-color: #e2e6f0; }
+.dark .checklist-item:hover { background: #1e2937; border-color: #364152; }
+.checklist-item.checked .checklist-text { text-decoration: line-through; opacity: .5; }
+.checkbox-custom { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #9ba5b7; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .2s ease; margin-top: 1px; }
+.checklist-item.checked .checkbox-custom { background: #6366f1; border-color: #6366f1; }
+.checkbox-custom svg { opacity: 0; transition: opacity .2s ease; }
+.checklist-item.checked .checkbox-custom svg { opacity: 1; }
+
+.progress-bar { height: 6px; background: #e2e6f0; border-radius: 3px; overflow: hidden; }
+.dark .progress-bar { background: #1e2937; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #818cf8); border-radius: 3px; transition: width .5s ease; width: 0%; }
+
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.tag-moss { background: #e3efd9; color: #3b6224; }
+.dark .tag-moss { background: #2d4d1d; color: #a8cf87; }
+.tag-accent { background: #e0e7ff; color: #4338ca; }
+.dark .tag-accent { background: #3730a3; color: #a5b4fc; }
+
+.sidebar-link { display: block; padding: 6px 12px; border-radius: 8px; font-size: 13px; color: #6b788e; transition: all .15s ease; text-decoration: none; line-height: 1.4; }
+.sidebar-link:hover { background: #f1f3f8; color: #1e2937; }
+.dark .sidebar-link:hover { background: #1e2937; color: #e2e6f0; }
+.sidebar-link.active { background: #eef2ff; color: #4f46e5; font-weight: 600; }
+.dark .sidebar-link.active { background: #1e1b4b; color: #a5b4fc; }
+
+.table-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 14px; }
+.table-grid .label { font-weight: 600; color: #6366f1; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn .4s ease forwards; }
+
+@media (max-width: 1023px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+}
+
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; background: #e2e6f0; transition: all .3s ease; }
+.dark .nav-dot { background: #364152; }
+.nav-dot.active { background: #6366f1; width: 24px; border-radius: 4px; }
+
+blockquote { border-left: 3px solid #6366f1; padding-left: 16px; color: #4a5568; font-style: italic; }
+.dark blockquote { color: #9ba5b7; }
+
+code { font-family: 'JetBrains Mono', monospace; font-size: .9em; background: #f1f3f8; padding: 1px 6px; border-radius: 4px; }
+.dark code { background: #1e2937; }
+
+hr { border: 0; border-top: 1px solid #e2e6f0; margin: 24px 0; }
+.dark hr { border-color: #1e2937; }
+
+.conditions-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.conditions-table td { padding: 10px 12px; border-bottom: 1px solid #e2e6f0; vertical-align: top; }
+.dark .conditions-table td { border-color: #1e2937; }
+.conditions-table tr:last-child td { border-bottom: none; }
+.conditions-table .level { font-weight: 700; color: #6366f1; white-space: nowrap; }
+.conditions-table .name { font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) { .conditions-table .level, .conditions-table .name { display: inline; } }
+</style>
+</head>
+<body>
+
+<!-- Mobile nav -->
+<div class="mobile-nav fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-[#070b12]/90 backdrop-blur-lg border-b border-surface-200 dark:border-[#1e2937] px-4 py-3 lg:hidden items-center justify-between" style="display:none">
+  <span class="text-sm font-bold truncate">Agora Lab · Study Guide</span>
+  <button id="mobileMenuBtn" class="p-2 rounded-lg hover:bg-surface-100 dark:hover:bg-[#1e2937] transition-colors">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+</div>
+<div id="mobileDrawer" class="fixed inset-0 z-40 bg-black/40 hidden" style="display:none">
+  <div class="absolute right-0 top-0 bottom-0 w-72 bg-white dark:bg-[#0f1724] p-6 overflow-y-auto shadow-2xl">
+    <button id="closeDrawer" class="float-right p-2 rounded-lg hover:bg-surface-100 dark:hover:bg-[#1e2937]">&times;</button>
+    <div class="text-sm font-bold mb-4 mt-8">Modules</div>
+    <div id="mobileNavLinks" class="space-y-1"></div>
+  </div>
+</div>
+
+<div class="flex min-h-screen pt-14 lg:pt-0">
+  <!-- Sidebar -->
+  <aside class="sidebar fixed top-0 left-0 bottom-0 w-72 z-30 bg-white dark:bg-[#0f1724] border-r border-surface-200 dark:border-[#1e2937] p-6 overflow-y-auto" style="display:block">
+    <div class="flex items-center gap-3 mb-6 mt-1">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent-500 to-moss-500 flex items-center justify-center text-white font-bold text-sm">A</div>
+      <div>
+        <div class="text-sm font-bold">Agora Lab</div>
+        <div class="text-xs text-surface-500">Stick-Foraging Study Guide</div>
+      </div>
+    </div>
+    <div id="sidebarLinks" class="space-y-0.5"></div>
+
+    <div class="mt-8 pt-6 border-t border-surface-200 dark:border-[#1e2937]">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-surface-500">Defense Checklist</span>
+        <span id="checklistCount" class="text-xs font-medium text-accent-500">0/55</span>
+      </div>
+      <div class="progress-bar mb-1"><div id="checklistProgress" class="progress-fill"></div></div>
+      <div class="flex items-center justify-between mt-1">
+        <span id="checklistPercent" class="text-xs text-surface-400">0%</span>
+        <button id="resetChecklist" class="text-xs text-surface-400 hover:text-accent-500 transition-colors">Reset</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 lg:ml-72 max-w-4xl mx-auto px-4 sm:px-8 py-10 lg:py-16 w-full">
+
+    <!-- Hero -->
+    <div class="mb-12 fade-in">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="tag tag-moss">Study Guide</span>
+        <span class="tag tag-accent">v1.0</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+        The Stick-Foraging<br>
+        <span class="text-accent-500">Experiment, Explained</span>
+      </h1>
+      <p class="text-lg text-surface-600 dark:text-surface-400 max-w-2xl leading-relaxed">
+        A self-test course on every choice in the pre-registration — written so an 11th grader can walk into a college interview and own every word.
+      </p>
+    </div>
+
+    <!-- MODULE 0 -->
+    <div id="module-0" class="module-card p-6 sm:p-8 mb-6" data-module="0">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 0</div>
+          <h3 class="text-xl font-bold">An honest note about how this paper was made</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <p>You made the real call here: you decided to stop chasing one super-skilled bot and instead run a small, measurable study of how a few language-driven bots coordinate. <strong>That's a research-taste decision.</strong> An AI then drafted the polished scholarly prose, the citations, and the statistical plan.</p>
+          <p>That's fine — using AI to build infrastructure and draft text is normal in modern research, as long as two things are true:</p>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>The <strong>UNDERSTANDING</strong> behind every choice is genuinely yours. You can explain WHY a cumulative ladder, WHY Mann–Whitney, WHY crafted sticks — cold, no notes.</li>
+            <li>You're <strong>TRANSPARENT</strong> about the assistance when it matters (interviews, application essays, future papers).</li>
+          </ul>
+          <p>This course exists to make #1 true. Each module ends with self-check questions and a hidden model answer. Don't peek until you've tried to answer out loud.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 1 -->
+    <div id="module-1" class="module-card p-6 sm:p-8 mb-6" data-module="1">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 1</div>
+          <h3 class="text-xl font-bold">The research question — and why multi-agent LLM coordination matters</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <p>An <strong>LLM</strong> (large language model) is a neural network trained on huge amounts of text to predict what word comes next. When you wrap one in a loop that lets it see a world, "think" in natural language, and pick actions, you get an <strong>AGENT</strong>. Put several agents in the same world and you have a <strong>MULTI-AGENT</strong> system.</p>
+          <blockquote>Analogy: A single LLM agent is like one delivery driver with a phone. A multi-agent system is five drivers who can call each other, know each other's names, and guess where the others are headed. The interesting question isn't "can a driver drive?" but "does giving them phones, name badges, and the habit of guessing each other's next move actually deliver more pizzas?"</blockquote>
+          <p>The central research question is:</p>
+          <p class="font-semibold text-surface-700 dark:text-surface-200 pl-4 border-l-2 border-accent-500">"When several language-capable agents share one simple goal, how much does each added social layer — talking, having an identity, modelling each other's minds — really help the group succeed?"</p>
+          <p><strong>Why this matters beyond Minecraft:</strong> people are building swarms of LLM agents to write code, run simulations, negotiate, plan logistics, and staff customer-support pipelines. Companies are paying for "give every agent a persona" and "make agents reason about each other." Nobody has cleanly shown which of those features earns its keep. A small controlled study that <strong>ISOLATES</strong> each layer is exactly the kind of evidence the field is missing.</p>
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. An interviewer says: "Why bother with five Minecraft bots? Isn't that just a toy?" Give a 30-second answer.</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Minecraft is a controlled, instrumented environment where I can count exactly what each bot does. The mechanism I'm testing — does adding chat, identity, or theory-of-mind to LLM agents improve teamwork? — is the same mechanism every multi-agent product is betting on. The point isn't sticks; it's a measurable answer about which social ingredient pays for itself.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. What's the difference between a "language model" and an "agent"?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> A language model just predicts text. An agent is a language model wrapped in a loop that perceives a world, decides in natural language, and acts on the world — observation → reasoning → action.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. Why did you deliberately shrink the scope from your earlier work?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Earlier I aimed at one bot doing long crafting chains. It kept failing for reasons that weren't actually interesting — brittle skills. A smaller, measurable question gives me a real data-producing experiment instead of an infinite debugging loop.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div id="module-2" class="module-card p-6 sm:p-8 mb-6" data-module="2">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 2</div>
+          <h3 class="text-xl font-bold">Experimental method fundamentals</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <h4 class="font-bold text-surface-700 dark:text-surface-200">INDEPENDENT vs DEPENDENT VARIABLE</h4>
+          <p>The independent variable (IV) is the one knob you turn on purpose. The dependent variable (DV) is what you measure to see if the knob did anything.</p>
+          <blockquote>Analogy: You're testing fertilizers on tomato plants. The IV is which fertilizer. The DV is how much fruit each plant produces. Everything else — sunlight, water, soil, pot size — you hold constant.</blockquote>
+          <p><strong>In this experiment:</strong><br>
+          <strong>IV:</strong> the social condition (C1, C2, C3, or C4)<br>
+          <strong>DV (primary):</strong> fleet yield — total sticks all 5 bots collected in 30 minutes<br>
+          <strong>Held constant:</strong> LLM and decoding temperature, fleet size (5), time budget (30 min), action space (~25 skills), map seed family</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">WHAT'S A BASELINE?</h4>
+          <p>A baseline is the "do-nothing" or "simplest" version that gives you a number to compare against. C1 (no chat, no personas, no ToM) tells us what 5 LLM bots do WITHOUT any social tricks. Every later condition is judged against that.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">WHY A CUMULATIVE LADDER (C1 → C2 → C3 → C4)?</h4>
+          <p>Each step adds EXACTLY ONE capability to the step below.</p>
+          <blockquote>Analogy: You bake a brownie, then add walnuts and chocolate chips at the same time, and it tastes better. Did the walnuts help? The chips? Both? You can't tell. If instead you bake plain → add walnuts only → then add chips on top, the gap between brownie 1 and brownie 2 is the walnut effect. That's the ladder.</blockquote>
+          <p><strong>C2 − C1</strong> isolates the effect of COMMUNICATION<br>
+          <strong>C3 − C2</strong> isolates the effect of DISTINCT PERSONAS on top of chat<br>
+          <strong>C4 − C3</strong> isolates the effect of THEORY-OF-MIND on top of chat+personas</p>
+          <p class="text-sm text-surface-400">Note: each layer is only tested in the presence of the layers below it. You traded that flexibility for being able to run the study at all with 8 trials per condition.</p>
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why couldn't you just compare "all features on" vs "all features off"?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Because if "all on" beat "all off" you'd only know something helped — not which thing. The ladder lets you point to the gap between adjacent conditions and say "that gap is caused by this one feature."</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. What's the limitation of the cumulative ladder design, and why accept it?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> The ladder can't tell me about ToM alone (without chat or personas). With 8 trials per condition I can afford 4 conditions but not the full 2³ = 8 combinations. The ladder is the highest-information design at this budget.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. Name three things you held constant and explain why each matters.</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Same LLM and temperature so the underlying "brain" isn't changing. Same 30-min budget so a trial in C4 isn't unfairly given more time. Same map seed family so terrain richness doesn't swing the result.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div id="module-3" class="module-card p-6 sm:p-8 mb-6" data-module="3">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 3</div>
+          <h3 class="text-xl font-bold">Pre-registration — fixing the design before you see the data</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <p><strong>PRE-REGISTRATION</strong> means you write down — BEFORE collecting any data — exactly what your hypothesis is, how you'll measure it, how many runs you'll do, and how you'll analyze the result. You commit to it publicly, then run the study.</p>
+          <blockquote>Analogy: Imagine calling pool shots. "I'm sinking the 8-ball in the corner pocket" — and only THEN taking the shot — is impressive. Pocketing whatever lucky ball happens to go in and THEN declaring "I meant to do that" is not. Pre-registration is the act of calling the shot first.</blockquote>
+          <p><strong>The bad habits it prevents:</strong></p>
+          <ul class="list-disc pl-5 space-y-2">
+            <li><strong>P-HACKING:</strong> secretly trying 20 different statistical tests after seeing the data. By chance alone, one of them will look "significant." Pre-reg locks in which test you'll run.</li>
+            <li><strong>HARKING</strong> (Hypothesizing After Results are Known): quietly rewriting your hypothesis to match what the data showed. Pre-reg locks in the prediction first.</li>
+            <li><strong>SELECTIVE REPORTING:</strong> pre-reg lists every measure you'll record, so you can't quietly drop the ones that didn't work.</li>
+          </ul>
+          <p>Pre-registration also gives a <strong>NULL result</strong> real value. If chat helps but personas and ToM add nothing, that's a publishable finding ("keep multi-agent designs simple"), not a failure.</p>
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. What's p-hacking, in your own words, and how does pre-reg stop it?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> p-hacking is when you keep slicing or re-testing the data until you find a comparison that looks statistically significant by accident, then only report that one. Pre-reg fixes the test, the comparison, and the sample size in advance.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Why is pre-reg especially valuable if your study finds NO effect?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Without pre-reg, "personas didn't help" looks boring and gets dropped. With pre-reg, I explicitly predicted personas would help — so a null result is actually a clean, useful piece of evidence that the field's intuition is wrong.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div id="module-4" class="module-card p-6 sm:p-8 mb-6" data-module="4">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 4</div>
+          <h3 class="text-xl font-bold">The four conditions — and what each subtraction measures</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <table class="conditions-table">
+            <tr><td class="level">C1</td><td><span class="name">Baseline</span></td><td>5 agents, NO chat at all. They can see the world but cannot talk to each other.</td></tr>
+            <tr><td class="level">C2</td><td><span class="name">+Communication</span></td><td>Agents can send and receive in-world chat. Identical "minds" otherwise.</td></tr>
+            <tr><td class="level">C3</td><td><span class="name">+Personas</span></td><td>Each agent gets a distinct name, temperament, and tendency (e.g., one prefers gathering, one crafting).</td></tr>
+            <tr><td class="level">C4</td><td><span class="name">+Theory of Mind</span></td><td>Before deciding, each agent is prompted to PREDICT what each other agent currently believes and is about to do.</td></tr>
+          </table>
+
+          <p class="mt-4"><strong>What each subtraction means:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>C2 − C1</strong> = effect of "being able to talk"</li>
+            <li><strong>C3 − C2</strong> = effect of "having an identity," given they already talk</li>
+            <li><strong>C4 − C3</strong> = effect of "reasoning about each other's minds," given chat + personas</li>
+            <li><strong>C4 − C1</strong> = total effect of all three social layers combined</li>
+          </ul>
+
+          <p class="mt-4"><strong>Why this exact ordering?</strong> Chat is the simplest layer — just a channel. Personas build on chat (a persona without speech does almost nothing). ToM is most expensive and depends on having teammates whose actions and identities it can reason about.</p>
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why didn't you put personas before chat?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Personas without chat barely do anything — an agent has a personality but no way to express it or coordinate. Chat is the foundation; persona is meaningful only once there's a channel for it; ToM only once there are identifiable teammates to model.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. What exactly does the gap between C3 and C4 measure?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> C4 − C3 measures the marginal effect of explicit theory-of-mind prompting, given that the agents already have chat and personas.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. If C2 beats C1 by a lot but C3 doesn't beat C2, what's your interpretation?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Communication does the heavy lifting and adding identity doesn't pay off — at least at our 5-agent, 30-min scale. Don't overspend on persona engineering if you already have a chat channel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 5 -->
+    <div id="module-5" class="module-card p-6 sm:p-8 mb-6" data-module="5">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 5</div>
+          <h3 class="text-xl font-bold">The cited papers, in plain English</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">5.1 Park et al. — Generative Agents (the Smallville Sims paper)</h4>
+            <p class="mt-1"><strong>Analogy:</strong> Give 25 Sims characters their own diary, their own daily planner, and the habit of re-reading their diary before deciding what to do. Park et al. did that with LLMs and showed the characters started organizing Valentine's Day parties on their own.</p>
+            <p class="mt-1"><strong>Technically:</strong> each agent had a memory stream, reflection (periodic higher-level summaries), and retrieval (relevant memories pulled in before a decision). The limitation: they DEMONSTRATED coordination instead of isolating which ingredient caused it.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">5.2 CAMEL — Communicative Agents</h4>
+            <p class="mt-1"><strong>Analogy:</strong> Two students assigned roles ("you're the boss, you're the engineer") who must talk to each other to finish a homework problem.</p>
+            <p class="mt-1">Pairs two LLMs in fixed roles until a task is solved. It established that structured communication between LLM agents CAN drive autonomous task completion — but again doesn't ask "how much of the win is the chat itself?"</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">5.3 Foerster et al. and Lazaridou et al. — Emergent Communication in MARL</h4>
+            <p class="mt-1">MARL = Multi-Agent Reinforcement Learning — agents learn by trial and error, don't start with language.</p>
+            <p class="mt-1"><strong>Analogy:</strong> Two people in separate rooms who can only beep at each other. They share one goal. Over thousands of tries, they invent a beeping code.</p>
+            <p class="mt-1">Foerster (2016) showed deep RL agents can learn discrete signals from scratch. Lazaridou (2017) showed agents INVENTED their own grounded language. Key takeaway: a communication channel can measurably raise task success (foundation for H2).</p>
+            <p class="mt-1"><em>Difference from your study:</em> your agents already HAVE language — you're not asking "can they invent it?" but "does giving them the channel help?"</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">5.4 Theory of Mind: Kosinski and Moghaddam &amp; Honey</h4>
+            <p class="mt-1"><strong>Theory of Mind (ToM)</strong> = the ability to attribute mental states to others, including knowing that someone else can believe something FALSE.</p>
+            <p class="mt-1"><strong>False-belief test:</strong> Sally puts a marble in a basket and leaves. Anne moves it to a box. Sally comes back. Where will Sally look? A child with ToM says "the basket" — understanding Sally believes it's still there even though it isn't.</p>
+            <p class="mt-1">Kosinski (2023): newer LLMs pass false-belief tests at roughly a six-year-old's level (contested — may be pattern-matching on format).</p>
+            <p class="mt-1">Moghaddam &amp; Honey (2023): if you PROMPT the model to "explicitly think about what the other person believes," ToM-task accuracy jumps. <strong>THIS IS EXACTLY YOUR C4.</strong> You're not retraining the LLM; you're instructing it to think about teammates' minds before acting.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">5.5 Optimal Foraging Theory (Stephens &amp; Krebs)</h4>
+            <p class="mt-1"><strong>Analogy:</strong> A squirrel choosing whether to keep gathering acorns from this tree (getting sparser) or run to the next one. It picks whichever maximizes acorns per minute given travel time.</p>
+            <p class="mt-1"><strong>Framework:</strong> animals act as if they're maximizing resource intake per unit effort under constraints. Foraging is a clean testbed for coordination because efficiency is a number (resources per minute) and group inefficiency has obvious causes (everyone clumping, missing whole regions).</p>
+          </div>
+
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Explain the false-belief test to a 10-year-old. Why is it the canonical ToM test?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Sally hides a marble, leaves; Anne moves it; Sally comes back. If you know Sally will look where SHE believes it is — not where it actually is — you understand that other people can hold different (even wrong) beliefs. It's canonical because it specifically requires modeling someone else's mental state separately from reality.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. What did MARL emergent-communication show, and the key difference from your study?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> It showed agents with no language can INVENT a communication protocol when forced to coordinate. Difference: my agents already speak English. I'm testing whether USING the channel changes outcomes, not whether language emerges.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. Why frame stick-collecting through optimal foraging theory?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Foraging theory gives me a clean, quantitative frame I can borrow: resources per unit effort, patch overlap, division of territory. Those are exactly the numbers I want, with a 40-year literature defining them.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 6 -->
+    <div id="module-6" class="module-card p-6 sm:p-8 mb-6" data-module="6">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 6</div>
+          <h3 class="text-xl font-bold">The statistics — taught from scratch</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200">6.1 WHY NON-PARAMETRIC TESTS FOR SMALL, NOISY SAMPLES?</h4>
+          <p>Most intro-stats tests (like the t-test) assume normally distributed data and enough data points for that assumption to hold. With 8 runs per condition and LLMs that can have weird, lumpy distributions, you can't safely assume that.</p>
+          <blockquote>Analogy: A t-test is like a ruler that only measures correctly if the surface is flat. If your surface is lumpy, the ruler lies. A non-parametric test doesn't care about the shape — it ranks the values and uses the ranks.</blockquote>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">6.2 THE MANN–WHITNEY U TEST</h4>
+          <p>Mann–Whitney asks: "If I randomly pick one value from group A and one from group B, how often is A's value bigger than B's? If it's much more than 50% of the time, group A tends to be larger."</p>
+          <p class="text-sm">Tiny example: C1 yields [12, 15, 9, 11, 14]. C2 yields [20, 18, 25, 17, 22]. Pair every C1 value with every C2 value (5×5 = 25 pairs). Count how often C2 wins. C2 wins all 25 — strong evidence. Mann–Whitney converts that into a U statistic and a p-value. No normality assumed anywhere.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">6.3 EFFECT SIZES — WHY THEY MATTER MORE THAN P-VALUES AT SMALL n</h4>
+          <p>A p-value says "how likely is a difference this big by chance?" An effect size says "how BIG is the difference?" With small samples, p-values are noisy. Effect sizes are about magnitude.</p>
+          <p><strong>CLIFF'S DELTA (δ)</strong> The natural effect size for Mann–Whitney. The probability that a random C2 value beats a random C1 value, minus the probability it loses. Range: −1 to +1. δ = 0 → groups are interchangeable; δ ≈ 0.3 → small effect; δ ≈ 0.5 → medium effect; δ ≈ 0.7+ → large effect</p>
+          <p><strong>HEDGES' G</strong> "How many standard deviations apart are the two means?" — like Cohen's d but with a small-sample correction. Rough rule: g ≈ 0.2 small, 0.5 medium, 0.8 large.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">6.4 BOOTSTRAP CONFIDENCE INTERVALS</h4>
+          <p>A confidence interval says "the true value is plausibly within this range." A 95% CI means about 95% of intervals computed this way would contain the true value.</p>
+          <blockquote>Bootstrap analogy: You have 8 numbers. Re-sample them with replacement to get a new fake set of 8, compute the mean. Do that 10,000 times. The middle 95% of those means is your bootstrap 95% CI. No normality assumed.</blockquote>
+          <p>With n=8, standard CI formulas that assume normality are unreliable. Bootstrap gives an honest interval even on small, weird-shaped data.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">6.5 EQUITY MEASURES: COEFFICIENT OF VARIATION AND GINI COEFFICIENT</h4>
+          <p>Equity here means: did all 5 bots contribute roughly equally, or did one do everything?</p>
+          <p><strong>COEFFICIENT OF VARIATION (CV)</strong> = standard deviation ÷ mean. "How spread out are the values, relative to the average?" Example: [10,10,10,10,10] → CV 0, perfectly equal. [40,5,5,0,0] → high CV, very unequal. Lower CV = more even.</p>
+          <p><strong>GINI COEFFICIENT</strong> Borrowed from economics (measures income inequality). 0 = everyone has the same amount; 1 = one person has everything. For your bots: replace "wealth" with "sticks collected."</p>
+          <p>Why report both? They measure the same idea (how even is the distribution?) slightly differently. Agreement between them is a robustness check.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-6">6.6 MEDIATION ANALYSIS — "DID IT WIN BECAUSE IT COORDINATED MORE?"</h4>
+          <p>Suppose C4 produces more sticks than C3. Two explanations:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>The ToM prompting actually made bots coordinate better (spread out, less duplicate work), and THAT coordination produced the extra sticks.</li>
+            <li>Coincidence — C4 just got lucky terrain or a fluke LLM output.</li>
+          </ul>
+          <p>Mediation analysis tests whether a candidate "middle" variable (the mediator — here, coordination %) explains the link between condition and outcome.</p>
+          <blockquote>Analogy: Kids who eat breakfast get better test scores. Is breakfast doing the work? Or are they also better-slept, and sleep is the real cause? Mediation asks: if I statistically "subtract" the sleep effect, does breakfast still matter?</blockquote>
+          <p>In your study: if controlling for coordination % makes the C4 yield advantage vanish, then coordination was the mediator. That's strong mechanistic evidence.</p>
+
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why Mann–Whitney instead of a t-test?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> With only 8 runs per condition I can't safely assume normally distributed yields. LLM outputs can be lumpy. Mann–Whitney uses ranks — validity doesn't depend on the shape.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Your committee says "p=0.08, not significant, paper's dead." Response?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> P-values are noisy at n=8. The relevant question is SIZE of the effect: Cliff's delta and the CI around it. If δ ≈ +0.7 with CI mostly excluding zero, that's a large effect — the right reading is "needs more runs to nail down precision," not "no effect." I pre-registered effect sizes as primary to avoid this exact trap.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. Explain Cliff's delta in one sentence to a non-statistician.</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> "If I pick one bot's score from each condition at random, how much more often does condition A beat condition B than the other way around?"</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q4. Why bootstrap CI instead of a standard formula?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Standard CIs assume normally distributed data. With 8 weird-shaped data points, that's a bad assumption. Bootstrap resamples my actual data thousands of times — no shape assumption needed.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q5. Difference between CV and Gini, and why report both?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> CV is SD/mean — sensitive to extreme outliers. Gini captures the whole distribution shape from inequality economics. They measure the same idea ("how evenly distributed are the sticks?") slightly differently. Reporting both is a robustness check.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q6. What is mediation analysis really asking?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> "Did C4 win BECAUSE it caused more coordination, or for some other reason?" Mediation tests whether a proposed middle variable explains the link between condition and outcome.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 7 -->
+    <div id="module-7" class="module-card p-6 sm:p-8 mb-6" data-module="7">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 7</div>
+          <h3 class="text-xl font-bold">Every measure in the paper, defined</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200">7.1 PRIMARY OUTCOME</h4>
+          <p><strong>Fleet yield:</strong> total sticks across all 5 bots' inventories at end of a 30-min run. The headline number. Simple and hard to fake.</p>
+          <p><strong>Per-agent rate:</strong> sticks ÷ active minutes per bot, averaged across the fleet. "Active" excludes disconnected time — fair-per-bot version.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.2 COMMUNICATION VOLUME</h4>
+          <p>Chat messages per agent per minute (only meaningful in C2–C4). Tells you "how much are they actually using the channel?"</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.3 CONTENT TYPE — COORDINATION VS CHATTER</h4>
+          <p>Not all chat is equal. "Plenty of logs near (43, −12), heading there" is coordination. "lol nice" is chatter. Tags each message:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Coordination</strong> = mentions a location, target, claim, or another bot's name. Detected by regex first pass, then verified by LLM classifier.</li>
+            <li><strong>Chatter</strong> = everything else. Reported as % coordination.</li>
+          </ul>
+          <p>Two conditions might have same volume but very different USEFUL chat.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.4 SPATIAL DIVISION OF LABOR</h4>
+          <p><strong>Mean pairwise distance:</strong> every 5 seconds, measure how far apart every pair of bots is, averaged across the run. Higher = more spread out.</p>
+          <p><strong>Territory overlap:</strong> fraction of map grid cells visited by ≥2 bots. Low overlap = clean division of territory.</p>
+          <blockquote>Analogy: Five people raking leaves. All raking same yard = high overlap (bad). Each takes a quadrant = low overlap (good).</blockquote>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.5 EQUITY</h4>
+          <p>CV and Gini on per-agent stick counts — explained in Module 6.5.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.6 REDUNDANT-EFFORT RATE</h4>
+          <p>Fraction of 5-second windows in which 2+ bots have the SAME target coordinates in their current skill. Cleanest "are they doubling up on the same log?" measure.</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.7 IDLE / STUCK TIME</h4>
+          <p>Seconds per run a bot is going nowhere — no position change AND no successful skill — or has tripped a stuck-loop guard (jump_loop, repeated wait conversions).</p>
+
+          <h4 class="font-bold text-surface-700 dark:text-surface-200 mt-4">7.8 TOM-ACCURACY PROBE (C4 only)</h4>
+          <p>Every 90 seconds, pause one randomly chosen bot and ask: "What's the next skill bot &lt;Name&gt; will execute?" Then check what that bot actually did next. Score: 1 if right, 0 if wrong. ToM accuracy = hits ÷ probes.</p>
+          <p><strong>No-information baseline</strong> = always guess the fleet's most common skill. The floor real ToM should beat.</p>
+
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why measure "% coordination" on top of "chat volume"?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Raw chat volume doesn't tell you whether the talk is useful. Two conditions could chat equally often, but one might be sharing locations and one might be small-talk. The coordination-vs-chatter split tells me QUALITY, not just quantity.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Why are mean pairwise distance and territory overlap BOTH reported?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> They catch different failure modes. Mean pairwise distance could look fine if bots are spread out at any single moment but keep crossing the same regions over time. Territory overlap catches that — it's about COVERAGE over the whole run.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. What's the "no-information baseline" for the ToM probe and why is it needed?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Without a baseline, "60% accuracy" sounds great until you realize guessing the most common skill might already hit 55%. The no-information baseline is the floor real ToM has to clear. If C4 bots barely beat it, the ToM prompt isn't doing real prediction.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 8 -->
+    <div id="module-8" class="module-card p-6 sm:p-8 mb-6" data-module="8">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 8</div>
+          <h3 class="text-xl font-bold">Threats to validity and how the paper handles each</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <p class="text-sm">A threat to validity is any reason your headline result could be true for the wrong reason.</p>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">8.1 LLM NONDETERMINISM</h4>
+            <p>Same prompt, same world, two different runs → different actions. <strong>Mitigation:</strong> 8 replicates per condition, fixed temperature (0.7), report variance.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">8.2 PERSONA-CONTENT CONFOUND</h4>
+            <p>If C3 wins, was it the IDEA of personas, or that you wrote inspiring persona text? <strong>Mitigation:</strong> keep persona text neutral, length-matched, log every persona so reviewers can inspect them.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">8.3 CHAT-LATENCY CONFOUND</h4>
+            <p>Every chat message adds tokens → slower decisions → fewer decisions in 30 min. C2–C4 might look worse for a boring reason. <strong>Mitigation:</strong> measure decisions/min per condition. If it differs meaningfully, normalize yield by decisions taken, not wall-clock.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">8.4 SERVER LAG / DISK PRESSURE</h4>
+            <p>Fleet silently stalls if disk runs low (BUG-002) or server lags. <strong>Mitigation:</strong> mandatory health check before every run; abort any window where disk.freeMB &lt; 500 or a mass stall is detected.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">8.5 ORDER &amp; SEED EFFECTS</h4>
+            <p>Running all C1 trials first, then all C2, etc. confounds condition with time-of-day drift and server health. <strong>Mitigation:</strong> interleave conditions across the 32 runs.</p>
+          </div>
+
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. "Two of your C2 runs are great and one is awful — isn't that just noise?"</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Yes, individual runs are noisy because the LLM is stochastic. That's why I have 8 replicates and report effect sizes, not individual runs. Non-parametric tests on ranks across 8 runs absorb a bad single trial without breaking.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Explain the chat-latency confound and the fix.</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Adding chat means more tokens → each "think" call is slower → fewer decisions in 30 min. The fix: count actual decisions made and report yield per decision. That removes the speed penalty.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. Why interleave conditions instead of doing them in order?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Server gets warmer/cooler, disk fills up, LLM provider has off hours, I get tired. Interleaving randomizes the timing so those drifts average across conditions instead of aligning with them.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 9 -->
+    <div id="module-9" class="module-card p-6 sm:p-8 mb-6" data-module="9">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 9</div>
+          <h3 class="text-xl font-bold">Why "crafted sticks" — the Minecraft operationalization</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+          <p>An <strong>OPERATIONALIZATION</strong> is how you turn a fuzzy idea ("forage well") into something a computer can count.</p>
+          <p>In Minecraft, "stick" doesn't drop in the world — sticks are crafted: <code>logs → planks → sticks</code> (2 planks make 4 sticks)</p>
+          <p>So a bot has to: find trees, chop logs, convert logs to planks, craft planks into sticks. That short chain is exactly enough to require coordination (who's chopping where, who's at a crafting table, whether to share material) without requiring the long, fragile skill chains that made earlier projects stall.</p>
+          <p>The dependent measure is total "stick" items produced fleet-wide, counted from inventory deltas. Simple, faithful, uses a code path the fleet already supports (<code>craft(stick)</code>). No custom item-spawning mod was added.</p>
+          <blockquote>Analogy: A study of "how well do coworkers coordinate?" You could measure "vibes" — useless. Or measure "total widgets shipped by the team in a day." Sticks are your widgets: tangible, countable, can't be faked, production path is short, and you didn't have to rebuild the factory to count them.</blockquote>
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why not just dump a thousand sticks on the ground and have bots pick them up?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Two reasons. First, that would require modding the world, complicating reproducibility. Second, picking items off the ground tests pathfinding and racing, not coordination — no real production chain to divide.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Why is "crafted sticks" a good unit of coordination measurement?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Making a stick requires the chain logs → planks → sticks. That gives natural places to specialize and natural ways to interfere. It's the smallest task that actually exercises coordination, with no extra fluff.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 10 -->
+    <div id="module-10" class="module-card p-6 sm:p-8 mb-6" data-module="10">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-accent-500 mb-1">Module 10</div>
+          <h3 class="text-xl font-bold">The four hypotheses and the reasoning behind each</h3>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="space-y-4 text-surface-600 dark:text-surface-400 leading-relaxed">
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">H1 — BASELINE FLOOR</h4>
+            <p><strong>Prediction:</strong> C1 produces nonzero but uncoordinated foraging.</p>
+            <p><strong>Reasoning:</strong> Bots can each individually chop and craft, so they'll produce SOME sticks. But without chat, two bots near the same patch have no way to negotiate — they'll redundantly target the same logs, capping total output well below a coordinated team.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">H2 — COMMUNICATION HELPS</h4>
+            <p><strong>Prediction:</strong> C2 > C1.</p>
+            <p><strong>Reasoning:</strong> MARL emergent-communication work shows a channel raises shared-task performance even when agents must INVENT language. Your agents already speak English, so a chat channel should at minimum let them announce "I'm at (40,−20), come elsewhere," cutting redundancy. Expect higher fleet yield, lower redundant-effort rate, more spread.</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">H3 — PERSONAS HELP</h4>
+            <p><strong>Prediction:</strong> C3 > C2.</p>
+            <p><strong>Reasoning:</strong> Distinct names + tendencies invite specialization. One persona prefers crafting, another scouting → emergent division of labor. <em>HOWEVER, direction is genuinely uncertain:</em> personas might trade raw yield for cleaner specialization, so a flat or slightly down result is also reasonable (and itself a finding).</p>
+          </div>
+
+          <div class="p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+            <h4 class="font-bold text-surface-700 dark:text-surface-200">H4 — THEORY OF MIND HELPS</h4>
+            <p><strong>Prediction:</strong> C4 > C3.</p>
+            <p><strong>Reasoning:</strong> With ToM prompting, bots aren't just REACTING to chat — they're PREDICTING what teammates will do next. The Moghaddam &amp; Honey result says prompting raises ToM accuracy, so bots should pre-emptively go where teammates AREN'T. Expect highest yield, highest spread, lowest redundancy.</p>
+          </div>
+
+        </div>
+
+        <hr>
+        <div class="text-sm font-semibold uppercase tracking-wider text-surface-400 mb-3">Self-Check</div>
+        <div class="space-y-3">
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q1. Why predict H1 nonzero rather than zero?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Each individual bot is already capable of finding wood and crafting sticks alone. Nonzero is essentially guaranteed; the open question is how much the inability to coordinate caps that number.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q2. Why is H3's direction genuinely uncertain in a way H2's isn't?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> Chat is a pure addition — it gives bots info they otherwise couldn't have. Hard to see how that HURTS. Personas can backfire: a "scout" persona refusing to craft could reduce raw yield even if labor split looks prettier. The mechanism is mixed, so the sign is genuinely open.</div>
+          </div>
+          <div class="question p-4" onclick="toggleAnswer(this)">
+            <div class="font-medium text-sm">Q3. If H4 fails — C4 doesn't beat C3 — what's the most honest interpretation?</div>
+            <div class="answer text-sm text-surface-500 dark:text-surface-400"><strong>Model answer:</strong> The most honest reading: at this scale (5 bots, 30 min, this LLM), explicit ToM prompting doesn't earn its keep on top of chat-plus-personas. That's a publishable finding — it argues against the intuition that more "mind-modeling" always helps. It doesn't mean ToM is useless in general; the marginal gain is small enough not to detect here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFENSE CHECKLIST -->
+    <div id="checklist" class="module-card p-6 sm:p-8 mb-8" data-module="checklist">
+      <div class="module-header flex items-start justify-between" onclick="toggleModule(this, true)">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-moss-500 mb-1">Final Exam</div>
+          <h3 class="text-xl font-bold">The Defense Checklist</h3>
+          <p class="text-sm text-surface-400 mt-1">Tick each item once you can explain it out loud, without notes, in under 60 seconds.</p>
+        </div>
+        <div class="module-toggle text-surface-400 text-2xl leading-none mt-1">+</div>
+      </div>
+      <div class="module-content mt-4">
+        <div class="flex items-center gap-4 mb-6 p-4 bg-surface-50 dark:bg-[#1e2937] rounded-xl border border-surface-200 dark:border-[#364152]">
+          <div class="flex-1">
+            <div class="text-sm font-semibold mb-1">Progress</div>
+            <div class="progress-bar"><div id="checklistProgressMain" class="progress-fill"></div></div>
+          </div>
+          <div class="text-right">
+            <div id="checklistCountMain" class="text-2xl font-bold text-accent-500">0</div>
+            <div class="text-xs text-surface-400">/ 55</div>
+          </div>
+          <button id="resetChecklistMain" class="text-xs px-3 py-1.5 rounded-lg bg-surface-200 dark:bg-[#1e2937] hover:bg-surface-300 dark:hover:bg-[#364152] transition-colors">Reset</button>
+        </div>
+        <div id="checklistItems" class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-sm text-surface-400 py-8 border-t border-surface-200 dark:border-[#1e2937]">
+      <p class="font-medium text-surface-500">Agora Lab · Stick-Foraging Study Guide</p>
+      <p class="mt-1">You don't have an AI-written paper. You have a paper you can defend.</p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// === MODULE TOGGLE ===
+function toggleModule(header, openOnly) {
+  const card = header.closest('.module-card');
+  const content = card.querySelector('.module-content');
+  const toggle = card.querySelector('.module-toggle');
+  const isOpen = content.classList.contains('open');
+
+  if (openOnly && isOpen) return;
+
+  content.classList.toggle('open');
+  toggle.classList.toggle('open');
+
+  if (content.classList.contains('open')) {
+    content.style.maxHeight = content.scrollHeight + 'px';
+    setTimeout(() => { content.style.maxHeight = 'none'; }, 500);
+  } else {
+    content.style.maxHeight = content.scrollHeight + 'px';
+    requestAnimationFrame(() => { content.style.maxHeight = '0px'; });
+    setTimeout(() => { content.style.maxHeight = ''; }, 400);
+  }
+}
+
+// === ANSWER TOGGLE ===
+function toggleAnswer(el) {
+  const answer = el.querySelector('.answer');
+  const isOpen = answer.classList.contains('open');
+  answer.classList.toggle('open');
+  if (answer.classList.contains('open')) {
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+  } else {
+    answer.style.maxHeight = '0px';
+  }
+}
+
+// === CHECKLIST ===
+const CHECKLIST_ITEMS = [
+  "The single-sentence research question",
+  "What an LLM is vs. what an agent is",
+  "Why multi-agent LLM coordination matters beyond Minecraft",
+  "Independent variable in this study",
+  "Dependent variable (primary)",
+  "Three controls held constant and why each matters",
+  "What a baseline is and which condition is yours",
+  "Why a cumulative ladder (and its limitation)",
+  "What pre-registration is",
+  "What p-hacking and HARKing are, and how pre-reg blocks them",
+  "Why a null result is still valuable under pre-reg",
+  "C1: what's in / out",
+  "C2: what's added",
+  "C3: what's added",
+  "C4: what's added",
+  "What C2 − C1 measures",
+  "What C3 − C2 measures",
+  "What C4 − C3 measures",
+  "What C4 − C1 measures",
+  "Park et al. — Generative Agents (one sentence summary)",
+  "CAMEL — what it showed",
+  "Foerster / Lazaridou — emergent communication in MARL",
+  "Theory of Mind — define it, and the false-belief test",
+  "Kosinski 2023 — claim and the contested-ness",
+  "Moghaddam &amp; Honey — ToM via prompting (this is your C4)",
+  "Optimal foraging theory — what it is and why use it",
+  "Why non-parametric tests at small n",
+  "How Mann–Whitney U works (the ranks intuition)",
+  "Cliff's delta — what range, what 0/0.5/0.7 mean",
+  "Hedges' g — what it is, when you'd use it",
+  "Why effect size > p-value at small n",
+  "Bootstrap 95% CI — the resampling intuition",
+  "Coefficient of Variation — definition and what it captures",
+  "Gini coefficient — definition and why report both with CV",
+  "Mediation analysis — what question it answers",
+  "Fleet yield — definition",
+  "Per-agent rate — definition + why active minutes",
+  "Communication volume — definition",
+  "Coordination vs chatter tagging — why both regex and LLM classifier",
+  "Mean pairwise distance — what it captures",
+  "Territory overlap — what it captures",
+  "Redundant-effort rate — definition",
+  "Idle / stuck time — what it picks up",
+  "ToM-accuracy probe (C4) — protocol and no-info baseline",
+  "LLM nondeterminism — confound and mitigation",
+  "Persona-content confound — and mitigation",
+  "Chat-latency confound — and the per-decision normalization fix",
+  "Server lag / disk pressure — and health-check mitigation",
+  "Order &amp; seed effects — and interleaving",
+  "Why crafted sticks (logs → planks → sticks) is the right operationalization",
+  "Why NOT just spawn sticks on the ground",
+  "H1 — what it predicts and the reasoning",
+  "H2 — what it predicts and the reasoning",
+  "H3 — what it predicts, and why its direction is genuinely uncertain",
+  "H4 — what it predicts and the reasoning",
+];
+
+let checklistState = new Array(CHECKLIST_ITEMS.length).fill(false);
+try {
+  const saved = localStorage.getItem('agora-checklist');
+  if (saved) { const parsed = JSON.parse(saved); if (parsed.length === CHECKLIST_ITEMS.length) checklistState = parsed; }
+} catch(e) {}
+
+function renderChecklist() {
+  const container = document.getElementById('checklistItems');
+  container.innerHTML = '';
+  CHECKLIST_ITEMS.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'checklist-item' + (checklistState[i] ? ' checked' : '');
+    div.innerHTML = `<div class="checkbox-custom"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="checklist-text text-sm">${item}</span>`;
+    div.addEventListener('click', () => toggleChecklistItem(i));
+    container.appendChild(div);
+  });
+  updateChecklistUI();
+}
+
+function toggleChecklistItem(i) {
+  checklistState[i] = !checklistState[i];
+  saveChecklist();
+  renderChecklist();
+}
+
+function updateChecklistUI() {
+  const total = CHECKLIST_ITEMS.length;
+  const done = checklistState.filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('checklistCount').textContent = `${done}/${total}`;
+  document.getElementById('checklistCountMain').textContent = done;
+  document.getElementById('checklistPercent').textContent = `${pct}%`;
+
+  const fill1 = document.getElementById('checklistProgress');
+  const fill2 = document.getElementById('checklistProgressMain');
+  fill1.style.width = pct + '%';
+  fill2.style.width = pct + '%';
+}
+
+function saveChecklist() {
+  try { localStorage.setItem('agora-checklist', JSON.stringify(checklistState)); } catch(e) {}
+}
+
+function resetChecklist() {
+  if (confirm('Reset all checklist items?')) {
+    checklistState = new Array(CHECKLIST_ITEMS.length).fill(false);
+    saveChecklist();
+    renderChecklist();
+  }
+}
+
+document.getElementById('resetChecklist').addEventListener('click', resetChecklist);
+document.getElementById('resetChecklistMain').addEventListener('click', resetChecklist);
+
+// === SIDEBAR NAV ===
+const MODULE_NAMES = [
+  ['module-0', 'Module 0', 'Honest note'],
+  ['module-1', 'Module 1', 'Research question'],
+  ['module-2', 'Module 2', 'Experimental method'],
+  ['module-3', 'Module 3', 'Pre-registration'],
+  ['module-4', 'Module 4', 'Four conditions'],
+  ['module-5', 'Module 5', 'Cited papers'],
+  ['module-6', 'Module 6', 'Statistics'],
+  ['module-7', 'Module 7', 'Every measure'],
+  ['module-8', 'Module 8', 'Threats to validity'],
+  ['module-9', 'Module 9', 'Crafted sticks'],
+  ['module-10', 'Module 10', 'Four hypotheses'],
+  ['checklist', 'Checklist', 'Defense checklist'],
+];
+
+function buildNav() {
+  const sidebar = document.getElementById('sidebarLinks');
+  const mobile = document.getElementById('mobileNavLinks');
+  sidebar.innerHTML = '';
+  mobile.innerHTML = '';
+  MODULE_NAMES.forEach(([id, label, desc]) => {
+    const a = document.createElement('a');
+    a.href = '#' + id;
+    a.className = 'sidebar-link';
+    a.innerHTML = `<span class="font-medium">${label}</span><br><span class="text-xs opacity-60">${desc}</span>`;
+    sidebar.appendChild(a);
+
+    const ma = a.cloneNode(true);
+    mobile.appendChild(ma);
+  });
+}
+
+// === MOBILE NAV ===
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('mobileDrawer').style.display = 'block';
+});
+document.getElementById('closeDrawer').addEventListener('click', () => {
+  document.getElementById('mobileDrawer').style.display = 'none';
+});
+document.getElementById('mobileDrawer').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) document.getElementById('mobileDrawer').style.display = 'none';
+});
+
+// === ACTIVE SIDEBAR LINK ===
+function updateActiveLink() {
+  const links = document.querySelectorAll('.sidebar-link');
+  let current = '';
+  MODULE_NAMES.forEach(([id]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= 120) current = id;
+    }
+  });
+  links.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+window.addEventListener('load', () => {
+  setTimeout(updateActiveLink, 100);
+});
+
+// === INIT ===
+renderChecklist();
+buildNav();
+
+// Show mobile nav on small screens
+if (window.innerWidth < 1024) {
+  document.querySelector('.mobile-nav').style.display = 'flex';
+  document.querySelector('.sidebar').style.display = 'none';
+}
+window.addEventListener('resize', () => {
+  if (window.innerWidth < 1024) {
+    document.querySelector('.mobile-nav').style.display = 'flex';
+    document.querySelector('.sidebar').style.display = 'none';
+  } else {
+    document.querySelector('.mobile-nav').style.display = 'none';
+    document.querySelector('.sidebar').style.display = 'block';
+  }
+});
+
+// Dark mode detection
+if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.body.classList.add('dark');
+}
+</script>
+</body>
+</html>
